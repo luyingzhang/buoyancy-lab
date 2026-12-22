@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浮力實驗室：沉或浮？</title>
+<meta name="description" content="國小自然科浮力互動模擬：調整物體與液體，觀察沉、浮、懸浮。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#controls">跳到操作區</a>
+<header>
+  <h1>🌊 浮力實驗室：沉或浮？</h1>
+  <div class="modes" role="group" aria-label="選擇實驗模式">
+    <button id="modeFree" class="tab" aria-pressed="true">自由實驗</button>
+    <button id="modeCmp" class="tab" aria-pressed="false">對照模式（一樣重、不一樣大）</button>
+  </div>
+</header>
+
+<details class="help" open>
+  <summary>使用說明（點一下可收合）</summary>
+  <ol>
+    <li>選一種<b>液體</b>。選「鹽水」時，可以用滑桿調整鹽加得多不多。</li>
+    <li>選一個<b>物體</b>，用滑桿改變大小（體積）或重量（質量）。</li>
+    <li>先<b>猜猜看</b>：沉下去、懸浮，還是浮起來？</li>
+    <li>把物體用手指<b>拖進水槽</b>，或按「放入水槽」。看它怎麼動！</li>
+    <li>看<b>箭頭</b>：紅色是重力（往下拉），綠色是浮力（往上推），越長力量越大。</li>
+    <li>小祕密：東西裡面「擠得越緊」（越重），越容易沉；「鬆鬆的」（越輕），越容易浮。</li>
+  </ol>
+</details>
+
+<main class="layout">
+  <section class="stage" aria-label="水槽實驗區">
+    <canvas id="stage" width="640" height="440" role="img" aria-label="透明水槽，物體會在裡面下沉或浮起。實驗結果會顯示在下方文字。"></canvas>
+    <div class="legend">
+      <span><i class="sw g"></i>紅色箭頭：重力（往下拉）</span>
+      <span><i class="sw b"></i>綠色箭頭：浮力（往上推）</span>
+      <span class="small">（箭頭長度是示意）</span>
+    </div>
+    <div id="immBox" class="imm">
+      <span id="immText">浸入水裡的部分：—</span>
+      <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">選好東西，放進水槽試試看！</div>
+    <div id="cmpTableBox" hidden>
+      <table class="tbl">
+        <caption>三個東西的比較</caption>
+        <thead><tr><th scope="col">物體</th><th scope="col">質量</th><th scope="col">體積</th><th scope="col">擠不擠</th><th scope="col">結果</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="panel" id="controls" aria-label="操作區">
+    <fieldset>
+      <legend>① 選液體</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="liq" value="water" checked><span>💧 水</span></label>
+        <label class="chip"><input type="radio" name="liq" value="salt"><span>🧂 鹽水</span></label>
+        <label class="chip"><input type="radio" name="liq" value="oil"><span>🫒 食用油</span></label>
+        <label class="chip"><input type="radio" name="liq" value="sugar"><span>🍬 糖水</span></label>
+      </div>
+      <div class="row">
+        <label for="saltRange">鹽加得多不多：<output id="saltOut">50%</output></label>
+        <input type="range" id="saltRange" min="0" max="100" step="5" value="50" aria-describedby="saltNote">
+        <small id="saltNote">只有「鹽水」可以調。</small>
+      </div>
+      <p id="liqInfo" class="info"></p>
+    </fieldset>
+
+    <div id="freePanel">
+      <fieldset>
+        <legend>② 選物體（可拖進水槽）</legend>
+        <div class="palette" id="palette"></div>
+        <div class="row">
+          <label for="volRange">大小（體積）：<output id="volOut">40</output> 立方公分</label>
+          <input type="range" id="volRange" min="10" max="100" step="5" value="40">
+        </div>
+        <div class="row">
+          <label for="massRange">重量（質量）：<output id="massOut">24</output> 克</label>
+          <input type="range" id="massRange" min="0" max="800" step="5" value="24" disabled aria-describedby="massNote">
+          <small id="massNote">只有「小黏土球」可以自己調重量。</small>
+        </div>
+        <p id="objInfo" class="info"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>③ 猜猜看</legend>
+        <label class="check"><input type="checkbox" id="guessOn" checked> 先猜再放入</label>
+        <div class="chips" id="guessChips" role="radiogroup" aria-label="你的猜測">
+          <label class="chip"><input type="radio" name="guess" value="sink"><span>⬇️ 沉下去</span></label>
+          <label class="chip"><input type="radio" name="guess" value="suspend"><span>↔️ 懸浮</span></label>
+          <label class="chip"><input type="radio" name="guess" value="float"><span>⬆️ 浮起來</span></label>
+        </div>
+        <p class="score" id="score">答對 0 次 ／ 猜了 0 次</p>
+        <p id="guessMsg" class="info" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <button id="dropBtn" class="big primary">⬇ 放入水槽</button>
+    </div>
+
+    <div id="cmpPanel" hidden>
+      <fieldset>
+        <legend>② 三個東西「一樣重」</legend>
+        <div class="row">
+          <label for="cmpMass">每個都重：<output id="cmpMassOut">120</output> 克</label>
+          <input type="range" id="cmpMass" min="50" max="300" step="10" value="120">
+        </div>
+        <div class="row">
+          <label for="cmpVa">A 的大小：<output id="cmpVaOut">60</output> 立方公分</label>
+          <input type="range" id="cmpVa" min="20" max="250" step="10" value="60">
+        </div>
+        <div class="row">
+          <label for="cmpVb">B 的大小：<output id="cmpVbOut">120</output> 立方公分</label>
+          <input type="range" id="cmpVb" min="20" max="250" step="10" value="120">
+        </div>
+        <div class="row">
+          <label for="cmpVc">C 的大小：<output id="cmpVcOut">200</output> 立方公分</label>
+          <input type="range" id="cmpVc" min="20" max="250" step="10" value="200">
+        </div>
+        <p class="info">想一想：一樣重，誰比較大？誰裡面比較「鬆」？誰最容易浮？</p>
+      </fieldset>
+      <button id="dropAllBtn" class="big primary">⬇ 三個一起放入</button>
+    </div>
+
+    <div class="extra">
+      <label class="check"><input type="checkbox" id="arrowOn" checked> 顯示力的箭頭</label>
+      <button id="resetBtn" class="big">↺ 重來（清空水槽）</button>
+      <button id="clearBtn" class="big subtle">清除答題紀錄</button>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <p>本頁不需網路、不蒐集任何個人資料。答題紀錄只存在這台裝置的瀏覽器中，可按「清除答題紀錄」刪除。</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
